@@ -1,0 +1,9 @@
+Package: com.cxsolver.tweak
+Name: CXSolver
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 学习通题目识别与自动搜题悬浮窗
+Maintainer: local
+Author: local
+Section: Tweaks
+Depends: mobilesubstrate
