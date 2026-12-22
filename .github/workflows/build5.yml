@@ -1,0 +1,38 @@
+name: Build CXSolver v2
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos and ldid
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/ldid" https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x "$HOME/bin/ldid"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Unzip updated source
+        run: |
+          rm -rf src
+          mkdir -p src
+          unzip -q CXSolver-v2.zip -d src
+          ls -la src
+
+      - name: Build deb
+        run: |
+          cd src
+          make clean package
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CXSolver-v2-deb
+          path: src/packages/*.deb
