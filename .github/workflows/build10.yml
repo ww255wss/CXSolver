@@ -1,0 +1,40 @@
+name: Build CXSolver v6
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos and ldid
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/ldid" https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64
+          chmod +x "$HOME/bin/ldid"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git clone --recursive --depth 1 https://github.com/roothide/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Unzip source
+        run: |
+          rm -rf src
+          mkdir -p src
+          unzip -q CXSolver-v6.zip -d src
+          ls -la src
+      - name: Build deb
+        run: |
+          cd src
+          set +e
+          make clean package > build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            grep -nE "error:|fatal error|undefined" build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -n 40 build.log
+            exit $rc
+          fi
+      - name: Upload artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CXSolver-v6-deb
+          path: src/packages/*.deb
